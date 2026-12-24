@@ -30,6 +30,15 @@ def tap(p): sh(f"input tap {int(p[0])} {int(p[1])}"); time.sleep(.7)
 def check(ok, what):
     print("ok" if ok else "FAILED", what, flush=True)
     if not ok: shot("failed"); raise SystemExit(what)
+BULB = "두 칸 쓸어 주기"; W = 1080; bar, gap = 60 * D, 20 * D; top, low = 128, 63
+def measure(xml):
+    """Where things are is taken from the game's own screen: the bars of the emulator are not always there, and then everything lies a little lower."""
+    global top, low, H, bulb, again
+    b = re.search(rf'content-desc="{BULB}"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml); t = re.search(r'text="\d+번째 [^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+    if b and t and abs((int(b[1]) + int(b[3])) / 2 - (W - 40 * D)) < 4:
+        low = round(2400 - 30 * D - (int(b[2]) + int(b[4])) / 2); top = round((int(t[2]) + int(t[4])) / 2 - 30 * D)
+    H = 2400 - top - low; bulb = (W - 16 * D - 24 * D, 2400 - low - 30 * D); again = (bulb[0] - 48 * D, bulb[1])
+    print("bars", top, low, flush=True)
 def start(garden=None):
     sh(f"am force-stop {PKG}")
     if garden:
@@ -38,16 +47,12 @@ def start(garden=None):
     sh(f"am start -W -n {PKG}/com.jeiel85.moraegyeol.ui.MainActivity"); began = time.time()
     while "번째 정원" not in screen():
         if time.time() - began > 40: check(False, "the game came up")
-    time.sleep(1)
+    time.sleep(1); measure(screen())
 
 adb("install", "-r", DEBUG)
 sh("settings put global hide_error_dialogs 1")  # dialogs about other apps of the emulator would cover the game
 sh("cmd overlay enable com.android.internal.systemui.navbar.gestural || true"); time.sleep(3)
 start()
-frame = sh("dumpsys window displays")
-top = max([int(x) for x in re.findall(r"type=statusBars[^\n]*?frame=\[0,0\]\[1080,(\d+)\]", frame)] or [128]); low = 63
-H = 2400 - top - low; bar, gap = 60 * D, 20 * D
-bulb = (1080 - 16 * D - 24 * D, 2400 - low - 30 * D); again = (bulb[0] - 48 * D, bulb[1])
 
 def centre(i, w=4, h=4):
     """Where cell [i] is: the same arithmetic as the screen's."""
