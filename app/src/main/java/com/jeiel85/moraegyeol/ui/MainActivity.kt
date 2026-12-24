@@ -93,8 +93,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("흐트러졌던 마음도 한 줄이 됐어요.", "천천히 쓸어도 괜찮아요.", "돌은 그대로 두고 돌아가면 돼요.", "끊기지 않고 여기까지 왔어요.", "오늘의 결이 고르게 남았어요.")
-
 private class Petal(var at: Offset, val speed: Offset, var life: Float, val size: Float, val turn: Float)
 
 @Composable
@@ -188,7 +186,7 @@ private fun Play(rake: Rake, sound: Sound, soundOn: Boolean, setSound: () -> Uni
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("모래 ${g.sand}칸,\n한 줄로 이어졌어요", color = hour.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[g.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = hour.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(hour.ink, hour.ground)) { Text("다음 정원으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
