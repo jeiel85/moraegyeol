@@ -14,6 +14,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -78,7 +80,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(hour) { (if (hour.ground.luminance() < .4f) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)).let { enableEdgeToEdge(it, it) } }
             MaterialTheme(lightColorScheme(primary = hour.ink, surface = hour.ground, onSurface = hour.ink)) {
                 Box(Modifier.fillMaxSize().background(hour.ground)) {
-                    if (album) Album(number - 1, hour) { album = false }
+                    if (album) Album(if (rake.done) number else number - 1, hour) { album = false }
                     else key(number) {
                         Play(rake, sound, on, { on = !on; sp.edit { putBoolean("sound", on) } }, { sp.edit { putString("log", it) } }, { album = true }) {
                             sp.edit { putInt("garden", number + 1); putString("log", "") }; number++
@@ -116,7 +118,7 @@ private fun Play(rake: Rake, sound: Sound, soundOn: Boolean, setSound: () -> Uni
         val px = LocalDensity.current.density
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val wide = w > h; val bar = 60 * px; val gap = 20 * px
-        val area = if (wide) Rect(gap, bar, w * .58f, h - gap) else Rect(gap, bar + gap, w - gap, h - 210 * px)
+        val area = if (wide) Rect(gap, bar, w * .58f, h - bar) else Rect(gap, bar + gap, w - gap, h - 210 * px)
         // A split screen can be lower than the bars; the garden is then small, never of no size.
         val c = minOf(area.width / g.w, area.height / g.h, 110 * px).coerceAtLeast(6 * px)
         val origin = area.center - Offset(g.w * c / 2, g.h * c / 2)
@@ -161,7 +163,7 @@ private fun Play(rake: Rake, sound: Sound, soundOn: Boolean, setSound: () -> Uni
                     if (!change.pressed) break
                 }
                 // A tap on the stroke takes it back to there; a tap beside the rake is one step.
-                if (!far) cellAt(down.position)?.let { if (rake.backTo(it)) changed(-1) else follow(down.position) }
+                if (!far) cellAt(down.position)?.let { if (rake.backTo(it)) changed(-1) else if (g.near(rake.head, it)) follow(down.position) }
             }
         }) {
             time; version
@@ -184,7 +186,7 @@ private fun Play(rake: Rake, sound: Sound, soundOn: Boolean, setSound: () -> Uni
             Tool(Icons.Outlined.Lightbulb, "두 칸 쓸어 주기", hour.ink) { if (rake.hint()) changed(1) }
         }
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
-            Column(Modifier.padding(24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("모래 ${g.sand}칸,\n한 줄로 이어졌어요", color = hour.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
                 Text(WORDS[g.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = hour.ink, fontSize = 16.sp)
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(hour.ink, hour.ground)) { Text("다음 정원으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
