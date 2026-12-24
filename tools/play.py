@@ -76,7 +76,7 @@ for n in (2, 7, 12, 16, 23):
     start(n)
     for _ in range(4): tap(bulb)
     shot(f"garden-{n:02d}")
-for _ in range(22): tap(bulb)
+while "다음 정원으로" not in screen(): tap(bulb); tap(bulb)  # never a tap more: the button to the next garden comes up under the bulb
 time.sleep(4); shot("garden-23-done")
 start(14); tap((1080 - 8 * D - 24 * D, top + 30 * D)); time.sleep(6); shot("4-album")
 for size in ("2400x1080", "1080x420", "420x1080"):  # a phone on its side, and a sliver of a split screen both ways
